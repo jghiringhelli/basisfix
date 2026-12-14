@@ -141,6 +141,8 @@ class Ledger:
                     source=sale.source,
                     tx_hash=sale.tx_hash,
                     flags=tuple(dict.fromkeys(flags)),
+                    asset=sale.asset,
+                    quantity=quantity,
                 )
             )
 

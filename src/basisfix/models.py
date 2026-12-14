@@ -125,6 +125,8 @@ class Disposal:
     source: EventKind
     tx_hash: str
     flags: tuple[str, ...] = ()
+    asset: str = ""
+    quantity: Decimal = Decimal(0)
 
     @property
     def gain_usd(self) -> Decimal:

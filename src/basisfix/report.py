@@ -53,14 +53,22 @@ def _form8949_rows(disposals: list[Disposal]) -> list[list[str]]:
     return rows
 
 
-def write_csvs(result: RunResult, out_dir: Path) -> None:
-    """Write form8949.csv, income.csv and review.csv into ``out_dir``."""
+def write_csvs(result: RunResult, out_dir: Path,
+               superseded: frozenset[Disposal] = frozenset()) -> None:
+    """Write form8949.csv, income.csv and review.csv into ``out_dir``.
+
+    Args:
+        result: Reconstruction result.
+        out_dir: Output folder.
+        superseded: Disposals already reported through 1099-DA lines (left out of
+            form8949.csv so nothing is reported twice).
+    """
     out_dir.mkdir(parents=True, exist_ok=True)
     report = result.report
     _write_csv(out_dir / "form8949.csv",
                ["description", "date_acquired", "date_sold", "proceeds", "cost_basis", "gain",
                 "term", "box", "source", "tx_hash", "flags"],
-               _form8949_rows(report.disposals))
+               _form8949_rows([d for d in report.disposals if d not in superseded]))
     _write_csv(out_dir / "income.csv",
                ["date", "asset", "quantity", "value_usd", "source", "tx_hash", "note"],
                [[i.timestamp.strftime(DATE_FORMAT), i.asset_class, str(i.quantity),

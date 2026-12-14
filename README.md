@@ -28,11 +28,36 @@ pytest
 
 All data stays local. Caches go in `data/` and outputs in `out/`; both are git-ignored.
 
+## Reconcile Form 1099-DA
+
+```bash
+basisfix --wallet 0x... --exchange-dir exports/ --1099da Coinbase=coinbase_1099da.csv
+```
+
+The CSV can be the broker's export, or the template
+`asset,units,date_sold,proceeds,cost_basis,basis_reported_to_irs`. Each row is matched to a
+reconstructed sale (same broker and asset, ±1 day, units within 0.5%). The run writes:
+
+- `form8949_1099da.csv`: per the 2025 Form 8949 instructions.
+  - Boxes **H/K** when the broker did not report basis: column (e) holds the traced basis.
+  - Boxes **G/J** when it did: column (e) keeps the reported basis, and if that basis is
+    wrong, code **B** goes in column (f) and the correction in column (g).
+  - Sales whose lots straddle one year are split into short and long lines.
+- `unmatched_1099da.csv`: rows only the broker reports, and sales missing from the form.
+  Both need review.
+- `cpa_note_1099da.md`: totals per box, the method, and counts of adjusted, untraced and
+  inferred rows.
+- `form8949.csv`: on-chain disposals (boxes I/L). Sales already covered by the 1099-DA lines
+  are left out, so nothing is reported twice.
+
+Units without a traceable acquisition get $0 basis and the `NO_BASIS` flag. The tool never
+guesses basis upward.
+
 ## Roadmap
 
-- [ ] 1099-DA ingest (CSV from the broker, PDF fallback).
-- [ ] Match each zero- or missing-basis disposal to its traced acquisition.
-- [ ] Form 8949 output in boxes G–L, with adjustment codes and a CPA explanation note.
+- [x] 1099-DA CSV ingest, matching, and Form 8949 lines with adjustment codes.
+- [ ] PDF 1099-DA ingest.
+- [ ] Rows that combine several sales on one line.
 - [ ] Config file instead of CLI flags; more exchange parsers.
 
 ## Disclaimer
